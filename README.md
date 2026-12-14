@@ -3,29 +3,51 @@
 Creative Commons radio in the browser. Part of the [Spore](https://github.com/scobru/spore) ecosystem.
 
 - **No audio server.** Each channel's playlist is shuffled the same way for everyone and positioned by the wall clock, so every listener hears the same song at the same second. The browser streams each file straight from where the artist published it.
-- **Creative Commons only.** Tracks come from [TuneCamp](https://github.com/scobru/tunecamp) instances (`/api/catalog/full`) and are kept only if their licence is CC or public domain. A track without a licence is skipped.
+- **Creative Commons only.** Tracks are kept only if their licence is CC or public domain; a track without a licence is skipped.
 - **Attribution on screen.** Title, artist, licence and a link back to the source are always shown.
 - **Live from Spore.** Live Spore Radio stations are listed with a link to the browser listener (`lp2p:` invite) and a `spore:radio:` link that opens the desktop app.
 
-SporeFM is non-commercial (no ads, no paywall), which is why NC licences are accepted.
+SporeFM is non-commercial (no ads, no paywall), which is why NC licences are accepted. If that ever changes, remove them from `ALLOWED_LICENSES` in `schedule.js`.
+
+## Sources
+
+| type | needs | notes |
+|------|-------|-------|
+| `tunecamp` | `url` | TuneCamp ≥ 7.0.2 (per-track `license` in `/api/catalog/full`) |
+| `archive` | `query`, `items` | Internet Archive, e.g. `collection:netlabels AND subject:ambient` |
+| `ccmixter` | `tags`, `limit` | ccMixter query API |
+| `jamendo` | `tags`/`search`, `limit` | `JAMENDO_CLIENT_ID` env var (free at devportal.jamendo.com) |
+| `openverse` | `q`, `limit` (≤ 20) | anonymous API is rate-limited |
+
+The server fetches every source at startup and every `REFRESH_HOURS` (default 6), and writes `playlists/<channel>.json`. A source that fails is skipped; a channel whose sources all fail keeps its previous playlist.
 
 ## Configure
 
-Edit `channels.json`:
-
-- `channels[].tunecamp`: base URLs of TuneCamp instances (they need the per-track `license` field, TuneCamp ≥ 7.0.2).
-- `live.listenUrl`: where Spore's `listen/` page is deployed.
-- `live.stations`: live stations (`lp2p` invite and/or `spore:radio:<roomId>` link). Entries with neither are hidden.
+Edit `channels.json`: `channels[].sources`, `live.listenUrl` (where Spore's `listen/` page is deployed) and `live.stations`.
 
 ## Run
 
-Any static server works, e.g.:
+Docker Compose:
 
 ```bash
-python3 -m http.server 8000
+JAMENDO_CLIENT_ID=yourid docker compose up -d
 ```
 
-Tests (scheduler and licence filter):
+SporeFM is then on http://localhost:8080.
+
+CapRover: create an app, set the env vars (`JAMENDO_CLIENT_ID`, optional `REFRESH_HOURS`), add a persistent directory at `/app/playlists`, then deploy this repo (`captain-definition` is included):
+
+```bash
+caprover deploy
+```
+
+Without Docker (Node ≥ 22):
+
+```bash
+PORT=8080 node server.mjs
+```
+
+Tests:
 
 ```bash
 node --test

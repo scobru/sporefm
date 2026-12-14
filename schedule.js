@@ -16,28 +16,20 @@ export const LICENSE_URLS = {
   'cc-by-nc-nd': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
 };
 
-// Turn one TuneCamp /api/catalog/full response into playable tracks. Unknown licence = skipped.
-export function tracksFromTunecamp(base, catalog, allowed = ALLOWED_LICENSES) {
-  const out = [];
-  for (const release of catalog?.releases || []) {
-    for (const t of release.tracks || []) {
-      const license = t.license ?? release.license;
-      const duration = Number(t.duration);
-      if (!allowed.has(license) || !(duration > 0) || t.id == null) continue;
-      out.push({
-        key: `${base}#${t.id}`,
-        title: t.title || 'Untitled',
-        artist: t.artist_name || t.artistName || release.artistName || release.artist_name || 'Unknown artist',
-        album: release.title || '',
-        duration,
-        license,
-        src: `${base}/api/tracks/${t.id}/stream`,
-        page: `${base}/#/album/${release.slug || release.id}`,
-        source: new URL(base).hostname,
-      });
-    }
-  }
-  return out;
+// "https://creativecommons.org/licenses/by-nc-sa/4.0/" -> "cc-by-nc-sa"; public domain -> "cc0".
+export function licenseFromUrl(url) {
+  const m = /creativecommons\.org\/(licenses|publicdomain)\/([a-z-]+)/i.exec(url || '');
+  if (!m) return null;
+  if (m[1].toLowerCase() === 'publicdomain') return 'cc0';
+  return `cc-${m[2].toLowerCase()}`;
+}
+
+// "262.28", "4:22", "1:02:03" -> seconds.
+export function parseDuration(v) {
+  if (typeof v === 'number') return v;
+  const parts = String(v || '').split(':').map(Number);
+  if (parts.some(Number.isNaN)) return 0;
+  return parts.reduce((s, p) => s * 60 + p, 0);
 }
 
 // Deterministic shuffle (mulberry32 seeded from the channel id) so every listener gets the same order.
