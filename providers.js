@@ -27,7 +27,7 @@ export const providers = {
       duration: parseDuration(t.duration),
       license: t.license ?? release.license ?? null,
       src: `${base}/api/tracks/${t.id}/stream`,
-      page: `${base}/#/album/${release.slug || release.id}`,
+      page: `${base}/releases/${release.slug || release.id}`,
       source: host,
     })));
   },
