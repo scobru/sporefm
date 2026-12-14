@@ -13,6 +13,7 @@ SporeFM is non-commercial (no ads, no paywall), which is why NC licences are acc
 
 | type | needs | notes |
 |------|-------|-------|
+| `tunecamp-network` | `directory` (default `https://www.tunecamp.org`) | every instance the tunecamp.org crawler finds |
 | `tunecamp` | `url` | TuneCamp ≥ 7.0.2 (per-track `license` in `/api/catalog/full`) |
 | `archive` | `query`, `items` | Internet Archive, e.g. `collection:netlabels AND subject:ambient` |
 | `ccmixter` | `tags`, `limit` | ccMixter query API |
