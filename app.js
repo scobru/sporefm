@@ -1,4 +1,4 @@
-import { tracksFromTunecamp, shuffle, onAir, LICENSE_URLS } from './schedule.js';
+import { shuffle, onAir, LICENSE_URLS } from './schedule.js';
 
 const $ = (id) => document.getElementById(id);
 const audio = $('audio');
@@ -13,14 +13,8 @@ function node(tag, props = {}, ...kids) {
 
 async function loadPlaylist(channel) {
   if (playlists.has(channel.id)) return playlists.get(channel.id);
-  const results = await Promise.allSettled(channel.tunecamp.map(async (base) => {
-    base = base.replace(/\/+$/, '');
-    const res = await fetch(`${base}/api/catalog/full`);
-    if (!res.ok) throw new Error(`${base}: HTTP ${res.status}`);
-    return tracksFromTunecamp(base, await res.json());
-  }));
-  results.filter(r => r.status === 'rejected').forEach(r => console.warn('SporeFM source failed:', r.reason));
-  const tracks = results.flatMap(r => (r.status === 'fulfilled' ? r.value : []));
+  const res = await fetch(`playlists/${channel.id}.json`);
+  const tracks = res.ok ? (await res.json()).tracks : [];
   const pl = shuffle(tracks, channel.id);
   playlists.set(channel.id, pl);
   return pl;

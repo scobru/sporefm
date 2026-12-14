@@ -1,22 +1,37 @@
 {
   "channels": [
     {
-      "id": "tunecamp-mix",
-      "name": "TuneCamp Mix",
+      "id": "ambient",
+      "name": "Ambient",
+      "description": "Drones, textures and slow music under Creative Commons.",
+      "sources": [
+        { "type": "archive", "query": "collection:netlabels AND subject:ambient", "items": 15 },
+        { "type": "ccmixter", "tags": "ambient", "limit": 100 },
+        { "type": "jamendo", "tags": "ambient", "limit": 200 },
+        { "type": "openverse", "q": "ambient", "limit": 20 }
+      ]
+    },
+    {
+      "id": "electronic",
+      "name": "Electronic",
+      "description": "Netlabel electronica, techno and beats.",
+      "sources": [
+        { "type": "archive", "query": "collection:netlabels AND subject:electronic", "items": 15 },
+        { "type": "ccmixter", "tags": "electronica", "limit": 100 },
+        { "type": "jamendo", "tags": "electronic", "limit": 200 }
+      ]
+    },
+    {
+      "id": "tunecamp",
+      "name": "TuneCamp",
       "description": "Creative Commons releases from the TuneCamp federation.",
-      "tunecamp": ["https://YOUR-TUNECAMP-INSTANCE"]
+      "sources": [
+        { "type": "tunecamp", "url": "https://YOUR-TUNECAMP-INSTANCE" }
+      ]
     }
   ],
   "live": {
     "listenUrl": "https://YOUR-SPORE-LISTEN-PAGE/",
-    "stations": [
-      {
-        "name": "Example Spore station",
-        "dj": "someone",
-        "genre": "ambient",
-        "lp2p": "",
-        "spore": ""
-      }
-    ]
+    "stations": []
   }
 }
