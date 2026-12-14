@@ -5,7 +5,8 @@ Creative Commons radio in the browser. Part of the [Spore](https://github.com/sc
 - **No audio server.** Each channel's playlist is shuffled the same way for everyone and positioned by the wall clock, so every listener hears the same song at the same second. The browser streams each file straight from where the artist published it.
 - **Creative Commons only.** Tracks are kept only if their licence is CC or public domain; a track without a licence is skipped.
 - **Attribution on screen.** Title, artist, licence and a link back to the source are always shown.
-- **Live from Spore.** Spore clients with *List on SporeFM* ticked announce their station to `POST /api/live` every 30s; the page lists them (`GET /api/live`) with a `spore:radio:` link that opens the desktop app and, when the station runs in libp2p mode and `live.listenUrl` is set, a link to Spore's browser listener. A station drops off 90s after its last announce. Only the install that first listed a room may update or unlist it; announces are rate-limited per IP.
+- **Live from Spore.** Spore clients with *List on SporeFM* ticked announce their station to `POST /api/live` every 30s; the page lists them (`GET /api/live`) with a `spore:radio:` link that opens the desktop app and, when the station runs in libp2p mode and `live.listenUrl` is set, a link to Spore's browser listener. A station drops off 90s after its last announce.
+- **Home of Spore's web pages.** The Docker image also builds Spore's landing page and browser radio listener from [scobru/spore](https://github.com/scobru/spore) and serves them at `/spore/` and `/listen/` (build arg `SPORE_REF`, default `main`). Rebuild the image to pick up Spore changes. Only the install that first listed a room may update or unlist it; announces are rate-limited per IP.
 
 SporeFM is non-commercial (no ads, no paywall), which is why NC licences are accepted. If that ever changes, remove them from `ALLOWED_LICENSES` in `schedule.js`.
 
@@ -24,7 +25,7 @@ The server fetches every source at startup and every `REFRESH_HOURS` (default 6)
 
 ## Configure
 
-Edit `channels.json`: `channels[].sources`, `live.listenUrl` (where Spore's `listen/` page is deployed) and `live.stations`.
+Edit `channels.json`: `channels[].sources`, `live.listenUrl` (where Spore's `listen/` page is served; `/listen/` in the Docker image) and `live.stations`.
 
 ## Run
 
