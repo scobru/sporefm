@@ -66,6 +66,7 @@ h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .12em; color:
   flex: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; font-size: 1.4rem;
   border-radius: 12px; background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
 }
+.icon img, .np-art img { width: 80%; height: 80%; }
 .card-name { font-weight: 700; font-size: 1.1rem; }
 .card-desc { color: var(--muted); font-size: .9rem; margin: 0; }
 .card-now { margin: 0; font-size: .85rem; padding-top: .6rem; border-top: 1px solid var(--line); display: flex; gap: .5rem; align-items: baseline; min-height: 2.4rem; }

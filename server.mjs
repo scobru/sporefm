@@ -12,7 +12,7 @@ const PORT = Number(process.env.PORT || 8080);
 const REFRESH_MS = Number(process.env.REFRESH_HOURS || 6) * 3600_000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Only these are public; server code, package files and dotfiles are not served.
-const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json)$/;
+const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json|icons\/[\w-]+\.svg)$/;
 
 const live = createLiveRegistry();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
