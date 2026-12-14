@@ -251,7 +251,7 @@
     }
   ],
   "live": {
-    "listenUrl": "https://scobru.github.io/spore/listen/",
+    "listenUrl": "/listen/",
     "stations": []
   }
 }

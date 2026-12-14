@@ -10,9 +10,11 @@ import { createLiveRegistry } from './live.js';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
 const REFRESH_MS = Number(process.env.REFRESH_HOURS || 6) * 3600_000;
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 // Only these are public; server code, package files and dotfiles are not served.
 const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json|icons\/[\w-]+\.svg)$/;
+// Spore's landing page and browser radio listener, built into site/ by the Dockerfile.
+const SITE = /^\/(spore|listen)(\/|$)/;
 
 const live = createLiveRegistry();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
@@ -52,9 +54,14 @@ http.createServer(async (req, res) => {
   if (req.url.split('?')[0] === '/api/live') return handleLive(req, res).catch(() => res.writeHead(500).end());
   try {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-    const file = path === '/' ? '/index.html' : path;
-    if (req.method !== 'GET' || !PUBLIC.test(file)) throw new Error('not public');
-    const body = await readFile(join(root, file));
+    if (req.method !== 'GET') throw new Error('not public');
+    // Both are relative-path static sites: they need the trailing slash.
+    if (/^\/(spore|listen)$/.test(path)) return res.writeHead(301, { location: `${path}/` }).end();
+    const site = SITE.test(path);
+    const file = path === '/' ? '/index.html' : site && path.endsWith('/') ? `${path}index.html` : path;
+    if (!site && !PUBLIC.test(file)) throw new Error('not public');
+    // normalize() has already resolved any '..', so site paths stay inside site/.
+    const body = await readFile(join(root, site ? 'site' : '', file));
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-cache' }).end(body);
   } catch {
     res.writeHead(404).end('Not found');
