@@ -65,9 +65,11 @@ audio.addEventListener('error', () => {
 });
 $('stop').addEventListener('click', () => { current = null; audio.pause(); $('player').hidden = true; });
 
-function renderLive(live) {
+// Hand-listed stations from channels.json plus those Spore announced to this server.
+async function renderLive(live) {
   const list = $('live');
-  const stations = (live?.stations || []).filter(s => s.lp2p || s.spore);
+  const announced = await fetch('api/live').then(r => (r.ok ? r.json() : { stations: [] })).catch(() => ({ stations: [] }));
+  const stations = [...(live?.stations || []), ...announced.stations].filter(s => s.lp2p || s.spore);
   if (!stations.length) {
     list.replaceChildren(node('li', { textContent: 'No live stations right now.' }));
     return;
@@ -75,8 +77,9 @@ function renderLive(live) {
   list.replaceChildren(...stations.map(s => node('li', {},
     node('strong', { textContent: s.name }),
     node('span', { textContent: ` · ${[s.dj, s.genre].filter(Boolean).join(' · ')} ` }),
-    s.lp2p ? node('a', { href: `${live.listenUrl}#${s.lp2p}`, target: '_blank', rel: 'noopener', textContent: 'Listen in browser' }) : '',
-    s.lp2p && s.spore ? ' ' : '',
+    s.nowPlaying ? node('p', { textContent: `♪ ${s.nowPlaying}` }) : '',
+    s.lp2p && live.listenUrl ? node('a', { href: `${live.listenUrl}#${s.lp2p}`, target: '_blank', rel: 'noopener', textContent: 'Listen in browser' }) : '',
+    s.lp2p && live.listenUrl && s.spore ? ' ' : '',
     s.spore ? node('a', { href: s.spore, textContent: 'Open in Spore' }) : '',
   )));
 }
@@ -88,6 +91,7 @@ async function main() {
     node('p', { textContent: ch.description || '' }),
   )));
   renderLive(config.live);
+  setInterval(() => renderLive(config.live), 30_000);
 }
 
 main().catch(e => { $('status').textContent = `Could not load SporeFM: ${e.message}`; });

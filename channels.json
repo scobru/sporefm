@@ -62,7 +62,7 @@
     }
   ],
   "live": {
-    "listenUrl": "https://YOUR-SPORE-LISTEN-PAGE/",
+    "listenUrl": "",
     "stations": []
   }
 }

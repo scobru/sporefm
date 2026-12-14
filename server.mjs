@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
+import { createLiveRegistry } from './live.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -12,6 +13,33 @@ const REFRESH_MS = Number(process.env.REFRESH_HOURS || 6) * 3600_000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 // Only these are public; server code, package files and dotfiles are not served.
 const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json)$/;
+
+const live = createLiveRegistry();
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
+
+// Behind CapRover/nginx the client is the last X-Forwarded-For hop (earlier hops are client-supplied).
+const clientIp = (req) => (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress;
+
+async function readJson(req, limit = 8192) {
+  let size = 0;
+  const chunks = [];
+  for await (const c of req) {
+    if ((size += c.length) > limit) throw new Error('too large');
+    chunks.push(c);
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
+async function handleLive(req, res) {
+  const json = (status, body) => res.writeHead(status, { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
+  if (req.method === 'OPTIONS') return res.writeHead(204, CORS).end();
+  if (req.method === 'GET') return json(200, { stations: live.list() });
+  if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
+  let body;
+  try { body = await readJson(req); } catch { return json(400, { error: 'bad body' }); }
+  const [status, message] = live.announce(body, clientIp(req));
+  return json(status, status === 200 ? { ok: message } : { error: message });
+}
 
 let building = false;
 async function refresh() {
@@ -21,6 +49,7 @@ async function refresh() {
 }
 
 http.createServer(async (req, res) => {
+  if (req.url.split('?')[0] === '/api/live') return handleLive(req, res).catch(() => res.writeHead(500).end());
   try {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
     const file = path === '/' ? '/index.html' : path;
