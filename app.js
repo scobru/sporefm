@@ -2,35 +2,85 @@ import { shuffle, onAir, LICENSE_URLS } from './schedule.js';
 
 const $ = (id) => document.getElementById(id);
 const audio = $('audio');
+const player = $('player');
 const playlists = new Map(); // channel id -> shuffled tracks
-let current = null; // { channel, playlist }
+const cards = new Map();     // channel id -> card button
+let current = null;          // { channel, playlist, track }
 
 function node(tag, props = {}, ...kids) {
   const n = Object.assign(document.createElement(tag), props);
-  n.append(...kids);
+  n.append(...kids.filter(k => k !== null && k !== undefined && k !== ''));
   return n;
 }
 
+const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const status = (msg) => { $('status').textContent = msg; };
+
 async function loadPlaylist(channel) {
   if (playlists.has(channel.id)) return playlists.get(channel.id);
-  const res = await fetch(`playlists/${channel.id}.json`);
-  const tracks = res.ok ? (await res.json()).tracks : [];
+  const res = await fetch(`playlists/${channel.id}.json`).catch(() => null);
+  const tracks = res?.ok ? (await res.json()).tracks : [];
   const pl = shuffle(tracks, channel.id);
   playlists.set(channel.id, pl);
   return pl;
 }
 
+// --- Channel grid -------------------------------------------------------------
+
+function channelCard(ch) {
+  const now = node('span', { className: 'what', textContent: 'Tuning…' });
+  const btn = node('button', { type: 'button', className: 'card', onclick: () => toggleChannel(ch) },
+    node('span', { className: 'card-head' },
+      node('span', { className: 'icon', textContent: ch.icon || '🎵', ariaHidden: 'true' }),
+      node('span', { className: 'card-name', textContent: ch.name }),
+      node('span', { className: 'eq', ariaHidden: 'true' }, node('i'), node('i'), node('i')),
+    ),
+    node('p', { className: 'card-desc', textContent: ch.description || '' }),
+    node('p', { className: 'card-now' }, node('span', { className: 'label', textContent: 'On air' }), now),
+  );
+  btn.style.setProperty('--c', ch.color || 'var(--accent)');
+  btn.setAttribute('aria-pressed', 'false');
+  btn.setAttribute('aria-label', `Play ${ch.name}`);
+  btn.now = now;
+  cards.set(ch.id, btn);
+  return node('li', {}, btn);
+}
+
+// What each channel is playing right now, for everyone: refreshed on every card.
+function refreshCards(channels) {
+  for (const ch of channels) {
+    const pl = playlists.get(ch.id);
+    const card = cards.get(ch.id);
+    if (!pl || !card) continue;
+    const slot = onAir(pl, Date.now());
+    card.now.textContent = slot ? `${slot.track.title} — ${slot.track.artist}` : 'Off air for now';
+  }
+}
+
+// --- Player -------------------------------------------------------------------
+
+function setPlaying(playing) {
+  player.classList.toggle('paused', !playing);
+  for (const [id, card] of cards) {
+    card.setAttribute('aria-pressed', String(playing && current?.channel.id === id));
+    card.classList.toggle('paused', !playing);
+  }
+  $('toggle').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+
 function showNowPlaying(channel, track) {
-  $('player').hidden = false;
+  player.hidden = false;
+  player.style.setProperty('--c', channel.color || 'var(--accent)');
+  $('np-icon').textContent = channel.icon || '🎵';
   $('np-channel').textContent = channel.name;
   $('np-title').textContent = track.title;
-  $('np-artist').textContent = `${track.artist}${track.album ? ' — ' + track.album : ''}`;
+  $('np-artist').textContent = track.album ? `${track.artist} · ${track.album}` : track.artist;
   $('np-credit').replaceChildren(
-    'Licence: ',
-    node('a', { href: LICENSE_URLS[track.license] || '#', target: '_blank', rel: 'noopener', textContent: track.license.toUpperCase() }),
-    ' · Source: ',
-    node('a', { href: track.page, target: '_blank', rel: 'noopener', textContent: track.source }),
+    node('a', { className: 'chip', href: LICENSE_URLS[track.license] || '#', target: '_blank', rel: 'noopener', textContent: track.license.toUpperCase(), title: 'Licence' }),
+    node('a', { href: track.page, target: '_blank', rel: 'noopener', textContent: `on ${track.source}` }),
   );
+  $('np-duration').textContent = fmt(track.duration);
+  document.title = `${track.title} · ${channel.name} · SporeFM`;
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({ title: track.title, artist: track.artist, album: `SporeFM · ${channel.name}` });
   }
@@ -40,58 +90,83 @@ function showNowPlaying(channel, track) {
 async function tune() {
   if (!current) return;
   const slot = onAir(current.playlist, Date.now());
+  current.track = slot.track;
   showNowPlaying(current.channel, slot.track);
   if (audio.src !== slot.track.src) audio.src = slot.track.src;
   audio.currentTime = slot.offset;
-  try { await audio.play(); } catch (e) { $('status').textContent = `Playback failed: ${e.message}`; }
+  try {
+    await audio.play();
+    setPlaying(true);
+    status('');
+  } catch (e) {
+    setPlaying(false);
+    status(`Playback failed: ${e.message}`);
+  }
 }
 
-async function play(channel) {
-  $('status').textContent = `Tuning in to ${channel.name}…`;
+async function toggleChannel(channel) {
+  if (current?.channel.id === channel.id && !audio.paused) return pause();
+  status(`Tuning in to ${channel.name}…`);
   const playlist = await loadPlaylist(channel);
-  if (!playlist.length) {
-    $('status').textContent = `${channel.name}: no Creative Commons tracks found.`;
-    return;
-  }
-  $('status').textContent = '';
-  current = { channel, playlist };
+  if (!playlist.length) return status(`${channel.name}: no Creative Commons tracks yet.`);
+  current = { channel, playlist, track: null };
   await tune();
 }
 
+function pause() {
+  audio.pause();
+  setPlaying(false);
+}
+
+$('toggle').addEventListener('click', () => (audio.paused ? tune() : pause())); // resume = back to the live position
+$('volume').addEventListener('input', (e) => { audio.volume = Number(e.target.value); });
+audio.volume = Number($('volume').value);
 audio.addEventListener('ended', tune);
 audio.addEventListener('error', () => {
-  // A dead source should not silence the station: skip to the next slot.
-  if (current) setTimeout(tune, 2000);
+  // A dead source should not silence the station: move on to the next slot.
+  if (current && !audio.paused) setTimeout(tune, 2000);
 });
-$('stop').addEventListener('click', () => { current = null; audio.pause(); $('player').hidden = true; });
+audio.addEventListener('timeupdate', () => {
+  if (!current?.track) return;
+  $('np-elapsed').textContent = fmt(audio.currentTime);
+  $('np-bar').style.width = `${Math.min(100, (audio.currentTime / current.track.duration) * 100)}%`;
+});
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.setActionHandler('play', () => tune());
+  navigator.mediaSession.setActionHandler('pause', () => pause());
+}
+
+// --- Live from Spore ----------------------------------------------------------
 
 // Hand-listed stations from channels.json plus those Spore announced to this server.
 async function renderLive(live) {
-  const list = $('live');
   const announced = await fetch('api/live').then(r => (r.ok ? r.json() : { stations: [] })).catch(() => ({ stations: [] }));
   const stations = [...(live?.stations || []), ...announced.stations].filter(s => s.lp2p || s.spore);
+  $('live-pill').hidden = !stations.length;
+  $('live-count').textContent = `${stations.length} live`;
   if (!stations.length) {
-    list.replaceChildren(node('li', { textContent: 'No live stations right now.' }));
+    $('live').replaceChildren(node('li', { className: 'empty', textContent: 'Nobody is broadcasting right now. Start a station in Spore and tick “List on SporeFM”.' }));
     return;
   }
-  list.replaceChildren(...stations.map(s => node('li', {},
-    node('strong', { textContent: s.name }),
-    node('span', { textContent: ` · ${[s.dj, s.genre].filter(Boolean).join(' · ')} ` }),
-    s.nowPlaying ? node('p', { textContent: `♪ ${s.nowPlaying}` }) : '',
-    s.lp2p && live.listenUrl ? node('a', { href: `${live.listenUrl}#${s.lp2p}`, target: '_blank', rel: 'noopener', textContent: 'Listen in browser' }) : '',
-    s.lp2p && live.listenUrl && s.spore ? ' ' : '',
-    s.spore ? node('a', { href: s.spore, textContent: 'Open in Spore' }) : '',
+  $('live').replaceChildren(...stations.map(s => node('li', {},
+    node('div', { className: 'live-head' }, node('span', { className: 'dot', ariaHidden: 'true' }), s.name),
+    node('p', { className: 'live-meta', textContent: [s.dj, s.genre].filter(Boolean).join(' · ') }),
+    s.nowPlaying ? node('p', { className: 'live-now', textContent: `♪ ${s.nowPlaying}` }) : null,
+    node('div', { className: 'live-actions' },
+      s.lp2p && live.listenUrl ? node('a', { className: 'btn primary', href: `${live.listenUrl}#${s.lp2p}`, target: '_blank', rel: 'noopener', textContent: 'Listen in browser' }) : null,
+      s.spore ? node('a', { className: 'btn', href: s.spore, textContent: 'Open in Spore' }) : null,
+    ),
   )));
 }
 
 async function main() {
   const config = await (await fetch('channels.json')).json();
-  $('channels').replaceChildren(...config.channels.map(ch => node('li', {},
-    node('button', { type: 'button', textContent: `▶ ${ch.name}`, onclick: () => play(ch) }),
-    node('p', { textContent: ch.description || '' }),
-  )));
+  $('channels').replaceChildren(...config.channels.map(channelCard));
+  await Promise.all(config.channels.map(loadPlaylist));
+  refreshCards(config.channels);
+  setInterval(() => refreshCards(config.channels), 15_000);
   renderLive(config.live);
   setInterval(() => renderLive(config.live), 30_000);
 }
 
-main().catch(e => { $('status').textContent = `Could not load SporeFM: ${e.message}`; });
+main().catch(e => status(`Could not load SporeFM: ${e.message}`));

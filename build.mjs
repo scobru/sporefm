@@ -10,11 +10,13 @@ const getJson = async (url) => {
   return res.json();
 };
 
+const MAX_TRACK_SECONDS = 25 * 60; // longer items are talks, DJ sets or whole albums, not radio tracks
+
 // Keep only tracks a CC radio may play and a player can schedule.
 export function clean(tracks) {
   const seen = new Set();
   return tracks.filter(t =>
-    ALLOWED_LICENSES.has(t.license) && t.duration > 0 && t.src && !seen.has(t.key) && seen.add(t.key));
+    ALLOWED_LICENSES.has(t.license) && t.duration > 0 && t.duration <= MAX_TRACK_SECONDS && t.src && !seen.has(t.key) && seen.add(t.key));
 }
 
 const dir = new URL('.', import.meta.url);
