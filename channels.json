@@ -1,0 +1,22 @@
+{
+  "channels": [
+    {
+      "id": "tunecamp-mix",
+      "name": "TuneCamp Mix",
+      "description": "Creative Commons releases from the TuneCamp federation.",
+      "tunecamp": ["https://YOUR-TUNECAMP-INSTANCE"]
+    }
+  ],
+  "live": {
+    "listenUrl": "https://YOUR-SPORE-LISTEN-PAGE/",
+    "stations": [
+      {
+        "name": "Example Spore station",
+        "dj": "someone",
+        "genre": "ambient",
+        "lp2p": "",
+        "spore": ""
+      }
+    ]
+  }
+}

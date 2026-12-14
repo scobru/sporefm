@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SporeFM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🍄 SporeFM</h1>
+    <p>Creative Commons radio. Same song, same second, for everyone.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="ch-h">
+      <h2 id="ch-h">Channels</h2>
+      <ul id="channels" class="cards"></ul>
+    </section>
+
+    <section id="player" hidden aria-live="polite">
+      <p class="label">Now playing on <span id="np-channel"></span></p>
+      <h3 id="np-title"></h3>
+      <p id="np-artist"></p>
+      <p id="np-credit" class="credit"></p>
+      <button id="stop" type="button">Stop</button>
+      <audio id="audio" preload="none"></audio>
+    </section>
+
+    <section aria-labelledby="live-h">
+      <h2 id="live-h">Live from Spore</h2>
+      <ul id="live" class="cards"></ul>
+    </section>
+  </main>
+
+  <p id="status" role="status"></p>
+  <footer>All music is published by its authors under Creative Commons. SporeFM is non-commercial.</footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
