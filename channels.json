@@ -236,6 +236,174 @@
       ]
     },
     {
+      "id": "cinematic",
+      "name": "Cinematic",
+      "icon": "🎬",
+      "color": "#60a5fa",
+      "description": "Soundtracks, scores and music for pictures.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(soundtrack OR cinematic OR score)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "cinematic",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "soundtrack",
+          "limit": 200
+        },
+        {
+          "type": "openverse",
+          "q": "soundtrack",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": "reggae",
+      "name": "Reggae & Dub",
+      "icon": "🌴",
+      "color": "#4ade80",
+      "description": "Roots, dub and sound-system bass.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(reggae OR dub)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "reggae",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "reggae",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "funk",
+      "name": "Funk & Soul",
+      "icon": "🕺",
+      "color": "#fb923c",
+      "description": "Grooves, breaks and soul.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(funk OR soul)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "funky",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "funk",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "house",
+      "name": "House & Dance",
+      "icon": "🪩",
+      "color": "#e879f9",
+      "description": "House, disco and dancefloor cuts.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(house OR disco OR dance)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "dance",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "house",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "pop",
+      "name": "Pop",
+      "icon": "🍭",
+      "color": "#f9a8d4",
+      "description": "Songs with hooks: indie pop and synthpop.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(pop OR synthpop)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "pop",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "pop",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "blues",
+      "name": "Blues",
+      "icon": "🎺",
+      "color": "#38bdf8",
+      "description": "Delta, electric and modern blues.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(blues)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "blues",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "blues",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "metal",
+      "name": "Metal",
+      "icon": "🤘",
+      "color": "#94a3b8",
+      "description": "Heavy riffs from the netlabel underground.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(metal)",
+          "items": 15
+        },
+        {
+          "type": "jamendo",
+          "tags": "metal",
+          "limit": 200
+        }
+      ]
+    },
+    {
       "id": "tunecamp",
       "name": "TuneCamp",
       "icon": "🍄",
