@@ -24,6 +24,15 @@ export const providers = {
     })));
   },
 
+  // Whole TuneCamp federation: instance list from tunecamp.org's crawler, then each catalog.
+  async 'tunecamp-network'({ directory = 'https://www.tunecamp.org' }, getJson) {
+    const { nodes = [] } = await getJson(`${directory.replace(/\/+$/, '')}/api/network?depth=3`);
+    const urls = nodes.filter(n => n.reachable).map(n => n.url);
+    const results = await Promise.allSettled(urls.map(url => providers.tunecamp({ url }, getJson)));
+    results.forEach((r, i) => r.status === 'rejected' && console.warn(`  tunecamp ${urls[i]}: ${r.reason.message}`));
+    return results.flatMap(r => (r.status === 'fulfilled' ? r.value : []));
+  },
+
   // https://developer.jamendo.com/v3.0/tracks — needs JAMENDO_CLIENT_ID.
   async jamendo({ tags, search, limit = 200 }, getJson, env) {
     if (!env.JAMENDO_CLIENT_ID) throw new Error('JAMENDO_CLIENT_ID not set');

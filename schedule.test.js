@@ -79,3 +79,16 @@ test('onAir walks the loop by wall clock', () => {
   assert.equal(onAir(pl, 150_000).index, 0); // wraps
   assert.equal(onAir([], 0), null);
 });
+
+test('tunecamp-network: reads every reachable instance, survives a dead one', async () => {
+  const release = { id: 1, slug: 'r', title: 'R', license: 'cc-by', tracks: [{ id: 5, title: 't', duration: 60 }] };
+  const tracks = await providers['tunecamp-network']({}, fake({
+    'tunecamp.org/api/network': { nodes: [
+      { url: 'https://a.example', reachable: true },
+      { url: 'https://dead.example', reachable: true },
+      { url: 'https://down.example', reachable: false },
+    ] },
+    'a.example/api/catalog/full': { releases: [release] },
+  }));
+  assert.deepEqual(tracks.map(t => t.key), ['tunecamp:a.example:5']);
+});

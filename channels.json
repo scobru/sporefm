@@ -5,10 +5,26 @@
       "name": "Ambient",
       "description": "Drones, textures and slow music under Creative Commons.",
       "sources": [
-        { "type": "archive", "query": "collection:netlabels AND subject:ambient", "items": 15 },
-        { "type": "ccmixter", "tags": "ambient", "limit": 100 },
-        { "type": "jamendo", "tags": "ambient", "limit": 200 },
-        { "type": "openverse", "q": "ambient", "limit": 20 }
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:ambient",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "ambient",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "ambient",
+          "limit": 200
+        },
+        {
+          "type": "openverse",
+          "q": "ambient",
+          "limit": 20
+        }
       ]
     },
     {
@@ -16,17 +32,32 @@
       "name": "Electronic",
       "description": "Netlabel electronica, techno and beats.",
       "sources": [
-        { "type": "archive", "query": "collection:netlabels AND subject:electronic", "items": 15 },
-        { "type": "ccmixter", "tags": "electronica", "limit": 100 },
-        { "type": "jamendo", "tags": "electronic", "limit": 200 }
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:electronic",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "electronica",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "electronic",
+          "limit": 200
+        }
       ]
     },
     {
       "id": "tunecamp",
       "name": "TuneCamp",
-      "description": "Creative Commons releases from the TuneCamp federation.",
+      "description": "Creative Commons releases from the whole TuneCamp federation.",
       "sources": [
-        { "type": "tunecamp", "url": "https://YOUR-TUNECAMP-INSTANCE" }
+        {
+          "type": "tunecamp-network",
+          "directory": "https://www.tunecamp.org"
+        }
       ]
     }
   ],
