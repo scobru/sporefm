@@ -34,7 +34,7 @@ export async function build() {
         console.log(`${ch.id} ← ${src.type}: ${tracks.length} tracks`);
       } catch (e) {
         failed++;
-        console.warn(`${ch.id} ← ${src.type}: FAILED (${e.message})`);
+        console.warn(`${ch.id} ← ${src.type}: FAILED (${e.message}${e.cause ? `: ${e.cause.code || e.cause.message}` : ''})`);
       }
     }
     const tracks = clean(all);
