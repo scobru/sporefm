@@ -11,6 +11,10 @@ export function cleanTitle(title, artist) {
   return t.trim() || title;
 }
 
+// Archive `subject` is a string or an array, and a single string often holds "a,b;c".
+export const firstSubject = (subject) =>
+  [subject].flat().filter(Boolean).flatMap(s => String(s).split(/[,;]/)).map(s => s.trim().toLowerCase()).find(Boolean) ?? '';
+
 const q = (params) => new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
 
 export const providers = {
@@ -63,12 +67,20 @@ export const providers = {
   },
 
   // Internet Archive: search items, then list each item's MP3s.
-  async archive({ query, items = 20 }, getJson) {
+  // `primary: true` keeps only items whose first subject tag is one of the query's `subject:(...)` terms:
+  // the most downloaded matches are otherwise multi-genre compilations that land in every channel.
+  async archive({ query, items = 20, primary = false }, getJson) {
     const search = await getJson(`https://archive.org/advancedsearch.php?${q({
       q: `(${query}) AND mediatype:audio AND format:"VBR MP3" AND licenseurl:*creativecommons*`,
-      'fl[]': 'identifier', rows: items, 'sort[]': 'downloads desc', output: 'json',
+      'fl[]': primary ? 'identifier,subject' : 'identifier', rows: primary ? 400 : items, 'sort[]': 'downloads desc', output: 'json',
     })}`);
-    const ids = (search.response?.docs || []).map(d => d.identifier);
+    let docs = search.response?.docs || [];
+    if (primary) {
+      const terms = new Set([...query.matchAll(/subject:\(([^)]*)\)|subject:(\w+)/g)]
+        .flatMap(m => (m[1] ?? m[2]).split(/\s+OR\s+/)).map(t => t.replace(/"/g, '').trim().toLowerCase()));
+      docs = docs.filter(d => terms.has(firstSubject(d.subject))).slice(0, items);
+    }
+    const ids = docs.map(d => d.identifier);
     const metas = await Promise.allSettled(ids.map(id => getJson(`https://archive.org/metadata/${encodeURIComponent(id)}`)));
     return metas.flatMap((r, i) => {
       if (r.status !== 'fulfilled') return [];

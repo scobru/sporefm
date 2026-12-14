@@ -10,7 +10,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(ambient)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -34,12 +35,13 @@
       "name": "Electronic",
       "icon": "🔊",
       "color": "#a78bfa",
-      "description": "Netlabel electronica, techno and IDM.",
+      "description": "Netlabel electronica and electronic oddities.",
       "sources": [
         {
           "type": "archive",
-          "query": "collection:netlabels AND subject:(electronic OR techno OR idm)",
-          "items": 15
+          "query": "collection:netlabels AND subject:(electronic OR electronica)",
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -54,6 +56,196 @@
       ]
     },
     {
+      "id": "techno",
+      "name": "Techno",
+      "icon": "⚙️",
+      "color": "#818cf8",
+      "description": "Four-to-the-floor techno from the netlabel scene.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(techno)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "techno",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "techno",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal & Microhouse",
+      "icon": "▫️",
+      "color": "#cbd5e1",
+      "description": "Minimal techno, microhouse and clicks.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(minimal OR \"minimal techno\" OR microhouse)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "minimal",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "minimal",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "dubtechno",
+      "name": "Dub Techno",
+      "icon": "🌊",
+      "color": "#2dd4bf",
+      "description": "Deep chords, delays and fog.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(\"dub techno\" OR dubtechno)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "jamendo",
+          "tags": "dubtechno",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "idm",
+      "name": "IDM & Glitch",
+      "icon": "🧩",
+      "color": "#a3e635",
+      "description": "Braindance, glitch and broken electronics.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(idm OR glitch OR braindance)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "idm",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "idm",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "dnb",
+      "name": "Drum & Bass",
+      "icon": "🥁",
+      "color": "#f59e0b",
+      "description": "Jungle and drum & bass.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(\"drum and bass\" OR \"drum & bass\" OR dnb OR jungle)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "drum_n_bass",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "drumnbass",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "breaks",
+      "name": "Breaks & Electro",
+      "icon": "💥",
+      "color": "#ef4444",
+      "description": "Breakbeat and electro.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(breakbeat OR breaks OR electro)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "breakbeat",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "breakbeat",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "trance",
+      "name": "Trance",
+      "icon": "🌀",
+      "color": "#8b5cf6",
+      "description": "Trance and psytrance.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(trance OR psytrance)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "ccmixter",
+          "tags": "trance",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "trance",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "synthwave",
+      "name": "Synthwave",
+      "icon": "🌆",
+      "color": "#f472b6",
+      "description": "Retrowave and outrun.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(synthwave OR retrowave OR outrun)",
+          "items": 15,
+          "primary": true
+        },
+        {
+          "type": "jamendo",
+          "tags": "synthwave",
+          "limit": 200
+        }
+      ]
+    },
+    {
       "id": "lofi",
       "name": "Lo-Fi & Chill",
       "icon": "☕",
@@ -63,7 +255,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(lofi OR chillout OR downtempo)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -87,7 +280,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(jazz)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -110,8 +304,14 @@
       "sources": [
         {
           "type": "archive",
-          "query": "collection:musopen OR (collection:netlabels AND subject:(classical))",
+          "query": "collection:musopen",
           "items": 15
+        },
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(classical)",
+          "items": 15,
+          "primary": true
         },
         {
           "type": "jamendo",
@@ -135,7 +335,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(rock OR indie OR \"post-rock\")",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -159,7 +360,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(hiphop OR \"hip hop\" OR beats)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -183,7 +385,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(folk OR acoustic)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -207,7 +410,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(world)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "jamendo",
@@ -226,7 +430,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(experimental OR drone OR noise)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -245,7 +450,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(soundtrack OR cinematic OR score)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -274,7 +480,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(reggae OR dub)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -298,7 +505,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(funk OR soul)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -322,7 +530,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(house OR disco OR dance)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -346,7 +555,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(pop OR synthpop)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -370,7 +580,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(blues)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "ccmixter",
@@ -394,7 +605,8 @@
         {
           "type": "archive",
           "query": "collection:netlabels AND subject:(metal)",
-          "items": 15
+          "items": 15,
+          "primary": true
         },
         {
           "type": "jamendo",
