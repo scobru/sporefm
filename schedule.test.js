@@ -32,6 +32,7 @@ test('tunecamp: tracks inherit release licence; clean drops copyright and unknow
   const kept = clean(tracks);
   assert.deepEqual(kept.map(t => t.key), ['tunecamp:tc.example:10']);
   assert.equal(kept[0].src, 'https://tc.example/api/tracks/10/stream');
+  assert.equal(kept[0].page, 'https://tc.example/releases/cc');
 });
 
 test('archive: one entry per title, licence from item, src under /download', async () => {
