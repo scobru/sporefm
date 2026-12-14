@@ -27,11 +27,14 @@ async function loadPlaylist(channel) {
 
 // --- Channel grid -------------------------------------------------------------
 
+// Channel art: a logo image when the channel has one, its emoji otherwise.
+const art = (ch) => ch.logo ? node('img', { src: ch.logo, alt: '' }) : (ch.icon || '🎵');
+
 function channelCard(ch) {
   const now = node('span', { className: 'what', textContent: 'Tuning…' });
   const btn = node('button', { type: 'button', className: 'card', onclick: () => toggleChannel(ch) },
     node('span', { className: 'card-head' },
-      node('span', { className: 'icon', textContent: ch.icon || '🎵', ariaHidden: 'true' }),
+      node('span', { className: 'icon', ariaHidden: 'true' }, art(ch)),
       node('span', { className: 'card-name', textContent: ch.name }),
       node('span', { className: 'eq', ariaHidden: 'true' }, node('i'), node('i'), node('i')),
     ),
@@ -71,7 +74,7 @@ function setPlaying(playing) {
 function showNowPlaying(channel, track) {
   player.hidden = false;
   player.style.setProperty('--c', channel.color || 'var(--accent)');
-  $('np-icon').textContent = channel.icon || '🎵';
+  $('np-icon').replaceChildren(art(channel));
   $('np-channel').textContent = channel.name;
   $('np-title').textContent = track.title;
   $('np-artist').textContent = track.album ? `${track.artist} · ${track.album}` : track.artist;

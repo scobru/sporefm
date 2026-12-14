@@ -239,6 +239,7 @@
       "id": "tunecamp",
       "name": "TuneCamp",
       "icon": "🍄",
+      "logo": "icons/tunecamp.svg",
       "color": "#c084fc",
       "description": "Creative Commons releases from the whole TuneCamp federation.",
       "sources": [
