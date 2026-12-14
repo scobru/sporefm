@@ -3,38 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SporeFM: free Creative Commons radio. Same song, same second, for everyone.">
+  <meta name="theme-color" content="#0c0a12">
   <title>SporeFM</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>🍄 SporeFM</h1>
-    <p>Creative Commons radio. Same song, same second, for everyone.</p>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🍄</span>
+      <div>
+        <h1>Spore<span>FM</span></h1>
+        <p class="tagline">Creative Commons radio · same song, same second, for everyone</p>
+      </div>
+    </div>
+    <a class="live-pill" href="#live-h" id="live-pill" hidden><span class="dot" aria-hidden="true"></span><span id="live-count"></span></a>
   </header>
 
   <main>
     <section aria-labelledby="ch-h">
       <h2 id="ch-h">Channels</h2>
-      <ul id="channels" class="cards"></ul>
-    </section>
-
-    <section id="player" hidden aria-live="polite">
-      <p class="label">Now playing on <span id="np-channel"></span></p>
-      <h3 id="np-title"></h3>
-      <p id="np-artist"></p>
-      <p id="np-credit" class="credit"></p>
-      <button id="stop" type="button">Stop</button>
-      <audio id="audio" preload="none"></audio>
+      <ul id="channels" class="grid"></ul>
     </section>
 
     <section aria-labelledby="live-h">
       <h2 id="live-h">Live from Spore</h2>
-      <ul id="live" class="cards"></ul>
+      <p class="section-note">DJs broadcasting right now from the <a href="https://github.com/scobru/spore" target="_blank" rel="noopener">Spore</a> desktop app.</p>
+      <ul id="live" class="grid live"></ul>
     </section>
   </main>
 
-  <p id="status" role="status"></p>
-  <footer>All music is published by its authors under Creative Commons. SporeFM is non-commercial.</footer>
+  <footer>
+    All music is published by its authors under Creative Commons, credited on every track.
+    SporeFM is non-commercial: no ads, no paywall.
+  </footer>
+
+  <p id="status" class="toast" role="status" aria-live="polite"></p>
+
+  <div id="player" class="player" hidden>
+    <div class="player-inner">
+      <div class="np-art" id="np-icon" aria-hidden="true"></div>
+      <div class="np-text" aria-live="polite">
+        <p class="np-channel" id="np-channel"></p>
+        <p class="np-title" id="np-title"></p>
+        <p class="np-artist" id="np-artist"></p>
+      </div>
+      <div class="np-meta">
+        <p class="np-credit" id="np-credit"></p>
+        <div class="progress" aria-hidden="true"><span id="np-bar"></span></div>
+        <p class="np-time"><span id="np-elapsed">0:00</span> / <span id="np-duration">0:00</span></p>
+      </div>
+      <div class="controls">
+        <button id="toggle" class="round" type="button" aria-label="Pause">
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <label class="volume"><span class="sr-only">Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.9"></label>
+      </div>
+    </div>
+    <audio id="audio" preload="none"></audio>
+  </div>
+
   <script type="module" src="app.js"></script>
 </body>
 </html>

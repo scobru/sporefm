@@ -3,11 +3,13 @@
     {
       "id": "ambient",
       "name": "Ambient",
-      "description": "Drones, textures and slow music under Creative Commons.",
+      "icon": "🌫️",
+      "color": "#5eead4",
+      "description": "Drones, textures and slow-moving soundscapes.",
       "sources": [
         {
           "type": "archive",
-          "query": "collection:netlabels AND subject:ambient",
+          "query": "collection:netlabels AND subject:(ambient)",
           "items": 15
         },
         {
@@ -30,11 +32,13 @@
     {
       "id": "electronic",
       "name": "Electronic",
-      "description": "Netlabel electronica, techno and beats.",
+      "icon": "🔊",
+      "color": "#a78bfa",
+      "description": "Netlabel electronica, techno and IDM.",
       "sources": [
         {
           "type": "archive",
-          "query": "collection:netlabels AND subject:electronic",
+          "query": "collection:netlabels AND subject:(electronic OR techno OR idm)",
           "items": 15
         },
         {
@@ -50,8 +54,192 @@
       ]
     },
     {
+      "id": "lofi",
+      "name": "Lo-Fi & Chill",
+      "icon": "☕",
+      "color": "#fbbf24",
+      "description": "Downtempo, chillout and lo-fi beats to drift with.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(lofi OR chillout OR downtempo)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "chill",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "chillout",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "jazz",
+      "name": "Jazz",
+      "icon": "🎷",
+      "color": "#f97316",
+      "description": "Free, nu and netlabel jazz.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(jazz)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "jazz",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "jazz",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "classical",
+      "name": "Classical",
+      "icon": "🎻",
+      "color": "#e5e7eb",
+      "description": "Public-domain and CC recordings of classical works.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:musopen OR (collection:netlabels AND subject:(classical))",
+          "items": 15
+        },
+        {
+          "type": "jamendo",
+          "tags": "classical",
+          "limit": 200
+        },
+        {
+          "type": "openverse",
+          "q": "classical",
+          "limit": 20
+        }
+      ]
+    },
+    {
+      "id": "rock",
+      "name": "Rock & Indie",
+      "icon": "🎸",
+      "color": "#f43f5e",
+      "description": "Guitars, indie, post-rock and garage.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(rock OR indie OR \"post-rock\")",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "rock",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "rock",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "beats",
+      "name": "Beats & Hip-Hop",
+      "icon": "🎧",
+      "color": "#22d3ee",
+      "description": "Instrumental hip-hop, boom bap and beat tapes.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(hiphop OR \"hip hop\" OR beats)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "hip_hop",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "hiphop",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "folk",
+      "name": "Folk & Acoustic",
+      "icon": "🪕",
+      "color": "#84cc16",
+      "description": "Songwriters, acoustic guitars and folk.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(folk OR acoustic)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "acoustic",
+          "limit": 100
+        },
+        {
+          "type": "jamendo",
+          "tags": "folk",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "world",
+      "name": "World",
+      "icon": "🌍",
+      "color": "#facc15",
+      "description": "Music from everywhere, under Creative Commons.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(world)",
+          "items": 15
+        },
+        {
+          "type": "jamendo",
+          "tags": "world",
+          "limit": 200
+        }
+      ]
+    },
+    {
+      "id": "experimental",
+      "name": "Experimental",
+      "icon": "🧪",
+      "color": "#ec4899",
+      "description": "Noise, drone, field recordings and the unclassifiable.",
+      "sources": [
+        {
+          "type": "archive",
+          "query": "collection:netlabels AND subject:(experimental OR drone OR noise)",
+          "items": 15
+        },
+        {
+          "type": "ccmixter",
+          "tags": "experimental",
+          "limit": 100
+        }
+      ]
+    },
+    {
       "id": "tunecamp",
       "name": "TuneCamp",
+      "icon": "🍄",
+      "color": "#c084fc",
       "description": "Creative Commons releases from the whole TuneCamp federation.",
       "sources": [
         {

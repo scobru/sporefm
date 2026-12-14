@@ -3,6 +3,14 @@
 // `getJson(url)` is injected so tests can feed recorded responses.
 import { licenseFromUrl, parseDuration } from './schedule.js';
 
+// Archive file titles often repeat the track number and artist: "703. Artist - Title" -> "Title".
+export function cleanTitle(title, artist) {
+  let t = title.replace(/^\s*\d{1,4}\s*[.\-_)]\s*/, '').trim();
+  const prefix = `${artist} - `;
+  if (artist && t.toLowerCase().startsWith(prefix.toLowerCase())) t = t.slice(prefix.length);
+  return t.trim() || title;
+}
+
 const q = (params) => new URLSearchParams(Object.entries(params).filter(([, v]) => v != null && v !== '')).toString();
 
 export const providers = {
@@ -69,17 +77,20 @@ export const providers = {
       const seen = new Set();
       return (r.value.files || [])
         .filter(f => f.format === 'VBR MP3' && !seen.has(f.title || f.name) && seen.add(f.title || f.name))
-        .map(f => ({
+        .map(f => {
+          const artist = f.creator || [md.creator].flat()[0] || 'Unknown artist';
+          return {
           key: `archive:${id}/${f.name}`,
-          title: f.title || f.name.replace(/\.mp3$/i, ''),
-          artist: f.creator || [md.creator].flat()[0] || 'Unknown artist',
+          title: cleanTitle(f.title || f.name.replace(/\.mp3$/i, ''), artist),
+          artist,
           album: [md.title].flat()[0] || '',
           duration: parseDuration(f.length),
           license: licenseFromUrl(md.licenseurl),
           src: `https://archive.org/download/${encodeURIComponent(id)}/${encodeURIComponent(f.name)}`,
           page: `https://archive.org/details/${encodeURIComponent(id)}`,
           source: 'archive.org',
-        }));
+          };
+        });
     });
   },
 

@@ -92,3 +92,16 @@ test('tunecamp-network: reads every reachable instance, survives a dead one', as
   }));
   assert.deepEqual(tracks.map(t => t.key), ['tunecamp:a.example:5']);
 });
+
+test('clean drops tracks longer than 25 minutes', () => {
+  const t = { license: 'cc-by', src: 'x', key: 'k' };
+  assert.deepEqual(clean([{ ...t, duration: 300 }, { ...t, key: 'long', duration: 3600 }]).map(x => x.key), ['k']);
+});
+
+test('cleanTitle strips track numbers and a repeated artist', async () => {
+  const { cleanTitle } = await import('./providers.js');
+  assert.equal(cleanTitle('703. Magical Unicellular Music - Kamen Part One', 'Magical Unicellular Music'), 'Kamen Part One');
+  assert.equal(cleanTitle('01 - Nakurilah', 'Opa!'), 'Nakurilah');
+  assert.equal(cleanTitle('1999', 'Prince'), '1999');
+  assert.equal(cleanTitle('Daily Dozen', 'Astat'), 'Daily Dozen');
+});
