@@ -6,6 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 import { createLiveRegistry } from './live.js';
+import { serveTrack } from './freetunes.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -52,6 +53,11 @@ async function refresh() {
 
 http.createServer(async (req, res) => {
   if (req.url.split('?')[0] === '/api/live') return handleLive(req, res).catch(() => res.writeHead(500).end());
+  const ft = /^\/freetunes\/([1-9A-HJ-NP-Za-km-z]{43,44}\/\d{1,2})\.mp3$/.exec(req.url.split('?')[0]);
+  if (ft && req.method === 'GET') return serveTrack(ft[1], req.headers.range, res).catch((e) => {
+    console.warn('freetunes stream:', e.message);
+    if (!res.headersSent) res.writeHead(502).end(); else res.destroy();
+  });
   try {
     const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
     if (req.method !== 'GET') throw new Error('not public');

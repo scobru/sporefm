@@ -7,6 +7,8 @@ RUN npm ci --ignore-scripts && npm run build:listen
 
 FROM node:22-alpine
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
 COPY . .
 COPY --from=spore /spore/docs site/spore
 COPY --from=spore /spore/dist-listen site/listen

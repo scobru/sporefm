@@ -2,6 +2,7 @@
 // { key, title, artist, album, duration (s), license, src, page, source }
 // `getJson(url)` is injected so tests can feed recorded responses.
 import { licenseFromUrl, parseDuration } from './schedule.js';
+import { freetunesTracks } from './freetunes.js';
 
 // Archive file titles often repeat the track number and artist: "703. Artist - Title" -> "Title".
 export function cleanTitle(title, artist) {
@@ -37,6 +38,9 @@ export const providers = {
   },
 
   // Whole TuneCamp federation: instance list from tunecamp.org's crawler, then each catalog.
+  // FreeTunes on Freenet, through the node at FREENET_WS (see freetunes.js).
+  freetunes: () => freetunesTracks(),
+
   async 'tunecamp-network'({ directory = 'https://www.tunecamp.org' }, getJson) {
     const { nodes = [] } = await getJson(`${directory.replace(/\/+$/, '')}/api/network?depth=3`);
     const urls = nodes.filter(n => n.reachable).map(n => n.url);

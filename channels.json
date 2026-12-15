@@ -628,6 +628,18 @@
           "directory": "https://www.tunecamp.org"
         }
       ]
+    },
+    {
+      "id": "freetunes",
+      "name": "FreeTunes",
+      "icon": "🎵",
+      "color": "#38bdf8",
+      "description": "Creative Commons releases published on Freenet with FreeTunes.",
+      "sources": [
+        {
+          "type": "freetunes"
+        }
+      ]
     }
   ],
   "live": {
