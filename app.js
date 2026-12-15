@@ -95,7 +95,8 @@ async function tune() {
   const slot = onAir(current.playlist, Date.now());
   current.track = slot.track;
   showNowPlaying(current.channel, slot.track);
-  if (audio.src !== slot.track.src) audio.src = slot.track.src;
+  const src = new URL(slot.track.src, location.href).href; // FreeTunes tracks are served from this site, by path
+  if (audio.src !== src) audio.src = src;
   audio.currentTime = slot.offset;
   try {
     await audio.play();
