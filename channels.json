@@ -633,7 +633,8 @@
       "id": "freetunes",
       "name": "FreeTunes",
       "icon": "🎵",
-      "color": "#38bdf8",
+      "logo": "icons/freetunes.svg",
+      "color": "#3fae84",
       "description": "Creative Commons releases published on Freenet with FreeTunes.",
       "sources": [
         {
