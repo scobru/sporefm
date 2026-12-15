@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="SporeFM: free Creative Commons radio. Same song, same second, for everyone.">
-  <meta name="theme-color" content="#0c0a12">
+  <meta name="theme-color" content="#0e0d0b">
+  <link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <title>SporeFM</title>
   <link rel="icon" type="image/svg+xml" href="icons/spore.svg">
   <link rel="stylesheet" href="style.css">
@@ -20,6 +21,10 @@
     </div>
     <a class="live-pill" href="#live-h" id="live-pill" hidden><span class="dot" aria-hidden="true"></span><span id="live-count"></span></a>
   </header>
+  <div class="dial" aria-hidden="true">
+    <div class="dial-scale"><span>88</span><span>92</span><span>96</span><span>100</span><span>104</span><span>108</span></div>
+    <div class="needle"></div>
+  </div>
 
   <main>
     <section aria-labelledby="ch-h">

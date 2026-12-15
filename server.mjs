@@ -13,7 +13,7 @@ const PORT = Number(process.env.PORT || 8080);
 const REFRESH_MS = Number(process.env.REFRESH_HOURS || 6) * 3600_000;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm' };
 // Only these are public; server code, package files and dotfiles are not served.
-const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json|icons\/[\w-]+\.svg)$/;
+const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|playlists\/[\w-]+\.json|icons\/[\w-]+\.svg|fonts\/[\w-]+\.woff2)$/;
 // Spore's landing page and browser radio listener, built into site/ by the Dockerfile.
 const SITE = /^\/(spore|listen)(\/|$)/;
 
