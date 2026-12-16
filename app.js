@@ -165,7 +165,9 @@ async function renderLive(live) {
 
 async function main() {
   const config = await (await fetch('channels.json')).json();
-  $('channels').replaceChildren(...config.channels.map(channelCard));
+  // Network channels (TuneCamp, FreeTunes) play one whole network, not a mix of sources: listed apart.
+  $('channels').replaceChildren(...config.channels.filter(ch => !ch.network).map(channelCard));
+  $('networks').replaceChildren(...config.channels.filter(ch => ch.network).map(channelCard));
   await Promise.all(config.channels.map(loadPlaylist));
   refreshCards(config.channels);
   setInterval(() => refreshCards(config.channels), 15_000);

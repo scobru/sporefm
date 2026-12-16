@@ -620,6 +620,7 @@
       "name": "TuneCamp",
       "icon": "🍄",
       "logo": "icons/tunecamp.svg",
+      "network": true,
       "color": "#c084fc",
       "description": "Creative Commons releases from the whole TuneCamp federation.",
       "sources": [
@@ -634,6 +635,7 @@
       "name": "FreeTunes",
       "icon": "🎵",
       "logo": "icons/freetunes.svg",
+      "network": true,
       "color": "#3fae84",
       "description": "Creative Commons releases published on Freenet with FreeTunes.",
       "sources": [
