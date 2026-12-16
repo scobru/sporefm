@@ -51,7 +51,7 @@
           <span class="card-head"><span class="icon"><img src="icons/spore.svg" alt=""></span><span class="card-name">Spore</span></span>
           <span class="card-desc">Desktop app: share your music folders, dig through other people's libraries and run a live station, peer to peer on Freenet.</span>
         </a></li>
-        <li><a class="card" style="--c:#3fae84" href="https://try.freenet.org/v1/contract/web/HiAQ4ucHkDKw6ShMa9ipX73h9XxdyGD5cN2DSW78Mqev/" target="_blank" rel="noopener">
+        <li><a class="card" style="--c:#3fae84" href="https://freenet-gateway.scobrudot.dev/v1/contract/web/HiAQ4ucHkDKw6ShMa9ipX73h9XxdyGD5cN2DSW78Mqev/" target="_blank" rel="noopener">
           <span class="card-head"><span class="icon"><img src="icons/freetunes.svg" alt=""></span><span class="card-name">FreeTunes</span></span>
           <span class="card-desc">Publish and stream releases on Freenet, Bandcamp-style, with no server at all.</span>
         </a></li>
@@ -71,9 +71,21 @@
     All music is published by its authors under Creative Commons, credited on every track.
     SporeFM is non-commercial: no ads, no paywall.
     Broadcast your own station with <a href="/spore/">Spore</a>.
+    <a class="donate" href="https://buymeacoffee.com/scobru" target="_blank" rel="noopener">☕ Buy me a coffee</a>
   </footer>
 
   <p id="status" class="toast" role="status" aria-live="polite"></p>
+
+  <button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat">Chat <span id="chat-online"></span></button>
+  <section id="chat" class="chat" aria-label="Listener chat" hidden>
+    <header class="chat-head">Listener chat <small>messages vanish, nothing is stored</small></header>
+    <ol id="chat-log" class="chat-log" aria-live="polite"></ol>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-nick" maxlength="24" placeholder="nick" aria-label="Nickname">
+      <input id="chat-text" maxlength="280" placeholder="Say something…" aria-label="Message" required autocomplete="off">
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </section>
 
   <div id="player" class="player" hidden>
     <div class="player-inner">

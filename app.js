@@ -163,6 +163,35 @@ async function renderLive(live) {
   )));
 }
 
+// --- Listener chat ------------------------------------------------------------
+
+const chatLog = $('chat-log');
+const events = new EventSource('api/chat'); // reconnects by itself
+events.addEventListener('online', (e) => { $('chat-online').textContent = `· ${JSON.parse(e.data)} online`; });
+events.addEventListener('message', (e) => {
+  const m = JSON.parse(e.data);
+  const time = new Date(m.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  chatLog.append(node('li', {}, node('time', { textContent: time }), node('b', { textContent: m.nick }), ` ${m.text}`));
+  while (chatLog.children.length > 50) chatLog.firstChild.remove();
+  chatLog.scrollTop = chatLog.scrollHeight;
+});
+events.addEventListener('open', () => chatLog.replaceChildren()); // the server replays history on every (re)connect
+$('chat-nick').value = localStorage.getItem('sporefm-nick') || '';
+$('chat-toggle').addEventListener('click', () => {
+  const open = $('chat').hidden;
+  $('chat').hidden = !open;
+  $('chat-toggle').setAttribute('aria-expanded', String(open));
+  if (open) { chatLog.scrollTop = chatLog.scrollHeight; $('chat-text').focus(); }
+});
+$('chat-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const nick = $('chat-nick').value.trim();
+  localStorage.setItem('sporefm-nick', nick);
+  const res = await fetch('api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nick, text: $('chat-text').value }) }).catch(() => null);
+  if (res?.ok) $('chat-text').value = '';
+  else status(res?.status === 429 ? 'Slow down a little.' : 'Message not sent.');
+});
+
 async function main() {
   const config = await (await fetch('channels.json')).json();
   // Network channels (TuneCamp, FreeTunes) play one whole network, not a mix of sources: listed apart.

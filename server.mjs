@@ -6,6 +6,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
 import { createLiveRegistry } from './live.js';
+import { createChat } from './chat.js';
 import { serveTrack } from './freetunes.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -18,6 +19,7 @@ const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|p
 const SITE = /^\/(spore|listen)(\/|$)/;
 
 const live = createLiveRegistry();
+const chat = createChat();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
 
 // Behind CapRover/nginx the client is the last X-Forwarded-For hop (earlier hops are client-supplied).
@@ -44,6 +46,22 @@ async function handleLive(req, res) {
   return json(status, status === 200 ? { ok: message } : { error: message });
 }
 
+async function handleChat(req, res) {
+  if (req.method === 'POST') {
+    let body;
+    try { body = await readJson(req, 2048); } catch { return res.writeHead(400).end(); }
+    const [status, message] = chat.post(body, clientIp(req));
+    return res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify({ [status === 200 ? 'ok' : 'error']: message }));
+  }
+  if (req.method !== 'GET') return res.writeHead(405).end();
+  // Server-sent events; X-Accel-Buffering stops nginx (CapRover) from holding them back.
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+  const leave = chat.join({ send: (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`) });
+  if (!leave) return res.end();
+  const ping = setInterval(() => res.write(': ping\n\n'), 25_000); // keeps proxies from closing idle streams
+  req.on('close', () => { clearInterval(ping); leave(); });
+}
+
 let building = false;
 async function refresh() {
   if (building) return;
@@ -52,6 +70,7 @@ async function refresh() {
 }
 
 http.createServer(async (req, res) => {
+  if (req.url.split('?')[0] === '/api/chat') return handleChat(req, res).catch(() => res.writeHead(500).end());
   if (req.url.split('?')[0] === '/api/live') return handleLive(req, res).catch(() => res.writeHead(500).end());
   const ft = /^\/freetunes\/([1-9A-HJ-NP-Za-km-z]{43,44}\/\d{1,2})\.mp3$/.exec(req.url.split('?')[0]);
   if (ft && req.method === 'GET') return serveTrack(ft[1], req.headers.range, res).catch((e) => {
