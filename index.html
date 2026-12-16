@@ -65,9 +65,21 @@
     All music is published by its authors under Creative Commons, credited on every track.
     SporeFM is non-commercial: no ads, no paywall.
     Broadcast your own station with <a href="/spore/">Spore</a>.
+    <a class="donate" href="https://buymeacoffee.com/scobru" target="_blank" rel="noopener">☕ Buy me a coffee</a>
   </footer>
 
   <p id="status" class="toast" role="status" aria-live="polite"></p>
+
+  <button id="chat-toggle" class="chat-toggle" type="button" aria-expanded="false" aria-controls="chat">Chat <span id="chat-online"></span></button>
+  <section id="chat" class="chat" aria-label="Listener chat" hidden>
+    <header class="chat-head">Listener chat <small>messages vanish, nothing is stored</small></header>
+    <ol id="chat-log" class="chat-log" aria-live="polite"></ol>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-nick" maxlength="24" placeholder="nick" aria-label="Nickname">
+      <input id="chat-text" maxlength="280" placeholder="Say something…" aria-label="Message" required autocomplete="off">
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </section>
 
   <div id="player" class="player" hidden>
     <div class="player-inner">
