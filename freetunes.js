@@ -5,7 +5,7 @@ import { ContractKey, FreenetWsApi, GetRequest } from '@freenetorg/freenet-stdli
 
 export const DIRECTORY = process.env.FT_DIRECTORY || 'EUaPiZR7q2yEbsi18Za8yUudza65G85HkVaQVBHQiRyr';
 export const REPORTS = process.env.FT_REPORTS || '5LW4BkZeeiGqiBkDXtecVG1FGvGLCKBaPMp6gmnXF98v';
-export const APP_URL = process.env.FT_APP_URL || 'https://try.freenet.org/v1/contract/web/HiAQ4ucHkDKw6ShMa9ipX73h9XxdyGD5cN2DSW78Mqev/';
+export const APP_URL = process.env.FT_APP_URL || 'https://freenet-gateway.scobrudot.dev/v1/contract/web/HiAQ4ucHkDKw6ShMa9ipX73h9XxdyGD5cN2DSW78Mqev/';
 const TIMEOUT_MS = 45_000;
 export const ID_RE = /^[1-9A-HJ-NP-Za-km-z]{43,44}$/;
 
