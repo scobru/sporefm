@@ -1,14 +1,45 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { catalog, copyrightTargets, liveReleases, releaseTracks, serveTrack } from './freetunes.js';
+import { DIRECTORY, REPORTS, catalog, copyrightTargets, liveReleases, releaseTracks, serveTrack } from './freetunes.js';
 
-const A = 'A'.repeat(44), B = 'B'.repeat(44), C = 'C'.repeat(44), R = 'R'.repeat(44);
+const A = 'A'.repeat(44), B = 'B'.repeat(44), C = 'C'.repeat(44), D = 'D'.repeat(44), R = 'R'.repeat(44), E = 'E'.repeat(44);
 const state = (meta) => JSON.stringify({ meta_json: JSON.stringify(meta) });
 
-test('liveReleases drops removed, blocked and copyright-reported releases', () => {
-  const dir = { entries: { [A]: { params: 'p' }, [B]: { params: 'p', removed: true }, [C]: { params: 'p' }, [R]: { params: 'p' } }, blocked: { list: [C] } };
-  const reported = copyrightTargets({ reports: { x: { kind: 'copyright', target: R }, y: { kind: 'other', target: A } } });
-  assert.deepEqual(liveReleases(dir, reported).map(([id]) => id), [A]);
+test('default FreeTunes contract IDs point to hardened directory and reports', () => {
+  assert.equal(DIRECTORY, 'HSd7J53cUMHhakraWyMhWgdPQo3wNhYb6Z4UNx67Bpw');
+  assert.equal(REPORTS, '2rkGgpjMYSqDg4vnhftCfdqWEVSDjCRS9x5nVdeVwgia');
+});
+
+test('liveReleases drops removed, blocked, owner-banned and copyright-reported releases', () => {
+  const goodOwner = 'aa'.repeat(32);
+  const bannedOwner = 'bb'.repeat(32);
+  const dir = {
+    entries: {
+      [A]: { params: goodOwner + '11'.repeat(16) },
+      [B]: { params: goodOwner + '11'.repeat(16), removed: true },
+      [C]: { params: goodOwner + '11'.repeat(16) },
+      [D]: { params: bannedOwner.toUpperCase() + '11'.repeat(16) },
+      [R]: { params: goodOwner + '11'.repeat(16) },
+      [E]: { params: goodOwner + '11'.repeat(16) },
+    },
+    blocked: { list: [C], owners: [bannedOwner] },
+  };
+  const reported = copyrightTargets({
+    reports: {
+      x: { kind: 'copyright', target: R, a: 'cc'.repeat(32) },
+      y: { kind: 'other', target: A, a: 'cc'.repeat(32) },
+      dk: { kind: 'copyright', target: E, a: 'cc'.repeat(32) },
+      dt: { kind: 'copyright', target: A, a: 'cc'.repeat(32) },
+      bi: { kind: 'copyright', target: E, a: 'DD'.repeat(32) },
+    },
+    moderation: {
+      dismissed_keys: ['dk'],
+      dismissed_targets: [A],
+      banned_identities: ['dd'.repeat(32)],
+    },
+  });
+  assert.deepEqual([...reported], [R]);
+  assert.deepEqual(liveReleases(dir, reported).map(([id]) => id), [A, E]);
 });
 
 test('releaseTracks keeps data slices in order and skips tombstones', () => {

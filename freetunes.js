@@ -3,8 +3,8 @@
 // slices, joined, at /freetunes/<release>/<track>.mp3. Contract ids and shapes are FreeTunes' own (ui/src/lib.ts).
 import { ContractKey, FreenetWsApi, GetRequest } from '@freenetorg/freenet-stdlib';
 
-export const DIRECTORY = process.env.FT_DIRECTORY || 'EUaPiZR7q2yEbsi18Za8yUudza65G85HkVaQVBHQiRyr';
-export const REPORTS = process.env.FT_REPORTS || '5LW4BkZeeiGqiBkDXtecVG1FGvGLCKBaPMp6gmnXF98v';
+export const DIRECTORY = process.env.FT_DIRECTORY || 'HSd7J53cUMHhakraWyMhWgdPQo3wNhYb6Z4UNx67Bpw';
+export const REPORTS = process.env.FT_REPORTS || '2rkGgpjMYSqDg4vnhftCfdqWEVSDjCRS9x5nVdeVwgia';
 export const APP_URL = process.env.FT_APP_URL || 'https://freenet-gateway.scobrudot.dev/v1/contract/web/HiAQ4ucHkDKw6ShMa9ipX73h9XxdyGD5cN2DSW78Mqev/';
 const TIMEOUT_MS = 45_000;
 export const ID_RE = /^[1-9A-HJ-NP-Za-km-z]{43,44}$/;
@@ -33,15 +33,33 @@ export async function getState(instance, url = process.env.FREENET_WS) {
 }
 const getText = async (instance) => new TextDecoder().decode(await getState(instance));
 
-/** Listed releases: not taken down, not on the moderator's blocklist, no copyright report. */
+/** Listed releases: not taken down, not on the moderator's blocklist (id or owner), no copyright report. */
 export function liveReleases(dir, reported = new Set()) {
   const blocked = new Set(dir?.blocked?.list ?? []);
+  const blockedOwners = new Set((dir?.blocked?.owners ?? []).filter((o) => typeof o === 'string').map((o) => o.toLowerCase()));
   return Object.entries(dir?.entries ?? {})
-    .filter(([id, e]) => e && !e.removed && !blocked.has(id) && !reported.has(id) && ID_RE.test(id) && typeof e.params === 'string');
+    .filter(([id, e]) => {
+      if (!e || e.removed || blocked.has(id) || reported.has(id) || !ID_RE.test(id) || typeof e.params !== 'string') return false;
+      const owner = e.params.slice(0, 64).toLowerCase();
+      return !blockedOwners.has(owner);
+    });
 }
 
 export function copyrightTargets(reports) {
-  return new Set(Object.values(reports?.reports ?? {}).filter((e) => e?.kind === 'copyright' && typeof e.target === 'string').map((e) => e.target));
+  const mod = reports?.moderation;
+  const dismissedKeys = new Set(Array.isArray(mod?.dismissed_keys) ? mod.dismissed_keys : []);
+  const dismissedTargets = new Set(Array.isArray(mod?.dismissed_targets) ? mod.dismissed_targets : []);
+  const banned = new Set(Array.isArray(mod?.banned_identities) ? mod.banned_identities.filter((b) => typeof b === 'string').map((b) => b.toLowerCase()) : []);
+  return new Set(
+    Object.entries(reports?.reports ?? {})
+      .filter(([key, e]) => {
+        if (!e || e.kind !== 'copyright' || typeof e.target !== 'string') return false;
+        if (dismissedKeys.has(key) || dismissedTargets.has(e.target)) return false;
+        if (typeof e.a === 'string' && banned.has(e.a.toLowerCase())) return false;
+        return true;
+      })
+      .map(([, e]) => e.target),
+  );
 }
 
 // release instance -> its tracks' audio slices, filled by the provider; the stream route serves only these.
