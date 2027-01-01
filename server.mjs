@@ -1,11 +1,12 @@
 // SporeFM server: serves the site and refreshes playlists on a timer.
 // Usage: PORT=8080 REFRESH_HOURS=6 JAMENDO_CLIENT_ID=... node server.mjs
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from './build.mjs';
-import { createLiveRegistry } from './live.js';
+import { createLiveRegistry, ROOM } from './live.js';
 import { createChat } from './chat.js';
 import { serveTrack } from './freetunes.js';
 
@@ -18,7 +19,24 @@ const PUBLIC = /^\/(index\.html|app\.js|schedule\.js|style\.css|channels\.json|p
 // Spore's landing page and browser radio listener, built into site/ by the Dockerfile.
 const SITE = /^\/(spore|listen)(\/|$)/;
 
-const live = createLiveRegistry();
+// Who owns each room (hashes only), next to the playlists because that's the volume that outlives the container.
+// The leading dot keeps it out of PUBLIC.
+const OWNERS = join(root, 'playlists/.live-owners.json');
+function loadOwners() {
+  try { return JSON.parse(readFileSync(OWNERS, 'utf8')); } catch (e) {
+    if (e.code !== 'ENOENT') console.error('room owners not read, starting empty:', e.message);
+    return [];
+  }
+}
+let saving = Promise.resolve();
+const saveOwners = (owners) => {
+  saving = saving.then(async () => {
+    await mkdir(join(root, 'playlists'), { recursive: true });
+    await writeFile(`${OWNERS}.tmp`, JSON.stringify(owners));
+    await rename(`${OWNERS}.tmp`, OWNERS);
+  }).catch((e) => console.error('room owners not saved:', e.message));
+};
+const live = createLiveRegistry(undefined, { saved: loadOwners(), onOwners: saveOwners });
 const chat = createChat();
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' };
 
@@ -35,14 +53,19 @@ async function readJson(req, limit = 8192) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-async function handleLive(req, res) {
+// GET /api/live: the public list; GET /api/live/<room>: one station, listed or not. POST to /api/live or /api/unlisted.
+async function handleLive(req, res, path) {
   const json = (status, body) => res.writeHead(status, { ...CORS, 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
   if (req.method === 'OPTIONS') return res.writeHead(204, CORS).end();
-  if (req.method === 'GET') return json(200, { stations: live.list() });
-  if (req.method !== 'POST') return json(405, { error: 'method not allowed' });
+  if (req.method === 'GET' && path === '/api/live') return json(200, { stations: live.list() });
+  if (req.method === 'GET' && path.startsWith('/api/live/')) {
+    const station = live.get(path.slice('/api/live/'.length));
+    return station ? json(200, station) : json(404, { error: 'off air' });
+  }
+  if (req.method !== 'POST' || path.startsWith('/api/live/')) return json(405, { error: 'method not allowed' });
   let body;
   try { body = await readJson(req); } catch { return json(400, { error: 'bad body' }); }
-  const [status, message] = live.announce(body, clientIp(req));
+  const [status, message] = live.announce(body, clientIp(req), path === '/api/unlisted');
   return json(status, status === 200 ? { ok: message } : { error: message });
 }
 
@@ -71,7 +94,11 @@ async function refresh() {
 
 http.createServer(async (req, res) => {
   if (req.url.split('?')[0] === '/api/chat') return handleChat(req, res).catch(() => res.writeHead(500).end());
-  if (req.url.split('?')[0] === '/api/live') return handleLive(req, res).catch(() => res.writeHead(500).end());
+  const api = req.url.split('?')[0];
+  if (api === '/api/unlisted' || api === '/api/live' || api.startsWith('/api/live/')) return handleLive(req, res, api).catch(() => res.writeHead(500).end());
+  // A station's short link. The listener page asks /api/live/<room> for the current invite.
+  const room = /^\/r\/([^/]+)\/?$/.exec(api)?.[1];
+  if (room && ROOM.test(room) && req.method === 'GET') return res.writeHead(302, { location: `/listen/?station=${room}`, 'cache-control': 'no-store' }).end();
   const ft = /^\/freetunes\/([1-9A-HJ-NP-Za-km-z]{43,44}\/\d{1,2})\.mp3$/.exec(req.url.split('?')[0]);
   if (ft && req.method === 'GET') return serveTrack(ft[1], req.headers.range, res).catch((e) => {
     console.warn('freetunes stream:', e.message);
